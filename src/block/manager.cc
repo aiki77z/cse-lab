@@ -32,16 +32,11 @@ BlockManager::BlockManager(const std::string &file)
     : BlockManager(file, KDefaultBlockCnt) {}
 
 /**
- * Creates a new block manager that writes to a file-backed block device.
- * @param block_file the file name of the  file to write to
- * @param block_cnt the number of expected blocks in the device. If the
- * device's blocks are more or less than it, the manager should adjust the
- * actual block cnt.
+ * Creates a memory-backed block manager that writes to memory.
  */
 BlockManager::BlockManager(usize block_cnt, usize block_size)
     : block_sz(block_size), file_name_("in-memory"), fd(-1),
       block_cnt(block_cnt), in_memory(true) {
-  // An important step to prevent overflow
   this->write_fail_cnt = 0;
   this->maybe_failed = false;
   u64 buf_sz = static_cast<u64>(block_cnt) * static_cast<u64>(block_size);
@@ -52,7 +47,6 @@ BlockManager::BlockManager(usize block_cnt, usize block_size)
 
 /**
  * Core constructor: open/create a single database file & log file
- * @input db_file: database file name
  */
 BlockManager::BlockManager(const std::string &file, usize block_cnt)
     : file_name_(file), block_cnt(block_cnt), in_memory(false) {
@@ -76,14 +70,20 @@ BlockManager::BlockManager(const std::string &file, usize block_cnt)
   CHFS_ASSERT(this->block_data != MAP_FAILED, "Failed to mmap the data");
 }
 
+/**
+ * Lab2 Part3 Constructor (for log mode)
+ */
 BlockManager::BlockManager(const std::string &file, usize block_cnt, bool is_log_enabled)
     : file_name_(file), block_cnt(block_cnt), in_memory(false) {
   this->write_fail_cnt = 0;
   this->maybe_failed = false;
-  // TODO: Implement this function.
+  // Will be implemented in Lab2 Part3 (Commit Log)
   UNIMPLEMENTED();    
 }
 
+/**
+ * Write an entire block
+ */
 auto BlockManager::write_block(block_id_t block_id, const u8 *data)
     -> ChfsNullResult {
   if (this->maybe_failed && block_id < this->block_cnt) {
@@ -92,14 +92,22 @@ auto BlockManager::write_block(block_id_t block_id, const u8 *data)
       return ErrorType::INVALID;
     }
   }
-  
 
-  // TODO: Implement this function.
-  UNIMPLEMENTED();
+  // Check if block_id is valid
+  if (block_id >= this->block_cnt) {
+    return ChfsNullResult(ErrorType::INVALID_ARG);
+  }
+
+  // Copy data to the block
+  memcpy(this->block_data + block_id * this->block_sz, data, this->block_sz);
+
   this->write_fail_cnt++;
   return KNullOk;
 }
 
+/**
+ * Write a partial block (with offset and length)
+ */
 auto BlockManager::write_partial_block(block_id_t block_id, const u8 *data,
                                        usize offset, usize len)
     -> ChfsNullResult {
@@ -110,47 +118,76 @@ auto BlockManager::write_partial_block(block_id_t block_id, const u8 *data,
     }
   }
 
-  // TODO: Implement this function.
-  UNIMPLEMENTED();
+  // Check if block_id is valid
+  if (block_id >= this->block_cnt) {
+    return ChfsNullResult(ErrorType::INVALID_ARG);
+  }
+
+  // Check offset and len validity
+  if (offset + len > this->block_sz) {
+    return ChfsNullResult(ErrorType::INVALID_ARG);
+  }
+
+  // Copy data to the block with offset
+  memcpy(this->block_data + block_id * this->block_sz + offset, data, len);
+
   this->write_fail_cnt++;
   return KNullOk;
 }
 
+/**
+ * Read a full block
+ */
 auto BlockManager::read_block(block_id_t block_id, u8 *data) -> ChfsNullResult {
+  if (block_id >= this->block_cnt) {
+    return ChfsNullResult(ErrorType::INVALID_ARG);
+  }
 
-  // TODO: Implement this function.
-  UNIMPLEMENTED();
-
+  memcpy(data, this->block_data + block_id * this->block_sz, this->block_sz);
   return KNullOk;
 }
 
+/**
+ * Zero out a block
+ */
 auto BlockManager::zero_block(block_id_t block_id) -> ChfsNullResult {
-  
-  // TODO: Implement this function.
-  UNIMPLEMENTED();
+  if (block_id >= this->block_cnt) {
+    return ChfsNullResult(ErrorType::INVALID_ARG);
+  }
 
+  memset(this->block_data + block_id * this->block_sz, 0, this->block_sz);
   return KNullOk;
 }
 
+/**
+ * Flush a single block to disk
+ */
 auto BlockManager::sync(block_id_t block_id) -> ChfsNullResult {
   if (block_id >= this->block_cnt) {
     return ChfsNullResult(ErrorType::INVALID_ARG);
   }
 
   auto res = msync(this->block_data + block_id * this->block_sz, this->block_sz,
-        MS_SYNC | MS_INVALIDATE);
+                   MS_SYNC | MS_INVALIDATE);
   if (res != 0)
     return ChfsNullResult(ErrorType::INVALID);
   return KNullOk;
 }
 
+/**
+ * Flush all blocks to disk
+ */
 auto BlockManager::flush() -> ChfsNullResult {
-  auto res = msync(this->block_data, this->block_sz * this->block_cnt, MS_SYNC | MS_INVALIDATE);
+  auto res = msync(this->block_data, this->block_sz * this->block_cnt,
+                   MS_SYNC | MS_INVALIDATE);
   if (res != 0)
     return ChfsNullResult(ErrorType::INVALID);
   return KNullOk;
 }
 
+/**
+ * Destructor
+ */
 BlockManager::~BlockManager() {
   if (!this->in_memory) {
     munmap(this->block_data, this->total_storage_sz());
@@ -160,7 +197,9 @@ BlockManager::~BlockManager() {
   }
 }
 
-// BlockIterator
+/**
+ * Iterator Creation
+ */
 auto BlockIterator::create(BlockManager *bm, block_id_t start_block_id,
                            block_id_t end_block_id)
     -> ChfsResult<BlockIterator> {
@@ -181,19 +220,19 @@ auto BlockIterator::create(BlockManager *bm, block_id_t start_block_id,
   return ChfsResult<BlockIterator>(res.unwrap_error());
 }
 
-// assumption: a previous call of has_next() returns true
+/**
+ * Iterator Step
+ */
 auto BlockIterator::next(usize offset) -> ChfsNullResult {
   auto prev_block_id = this->cur_block_off / bm->block_size();
   this->cur_block_off += offset;
 
   auto new_block_id = this->cur_block_off / bm->block_size();
-  // move forward
   if (new_block_id != prev_block_id) {
     if (this->start_block_id + new_block_id > this->end_block_id) {
       return ChfsNullResult(ErrorType::DONE);
     }
 
-    // else: we need to refresh the buffer
     auto res = bm->read_block(this->start_block_id + new_block_id,
                               this->buffer.data());
     if (res.is_err()) {
