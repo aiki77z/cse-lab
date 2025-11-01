@@ -100,7 +100,26 @@ auto InodeManager::allocate_inode(InodeType type, block_id_t bid)
       // 3. Return the id of the allocated inode.
       //    You may have to use the `RAW_2_LOGIC` macro
       //    to get the result inode id.
-      UNIMPLEMENTED();
+
+       // 1. Initialize the inode with the given type.
+      std::vector<u8> inode_buffer(bm->block_size());
+      auto inode = Inode(type, bm->block_size());
+      inode.flush_to_buffer(inode_buffer.data());
+      auto write_res = bm->write_block(bid, inode_buffer.data());
+      if (write_res.is_err()) {
+        return ChfsResult<inode_id_t>(write_res.unwrap_error());
+      }
+
+      // 2. Setup the inode table.
+      inode_id_t raw_id = count * bm->block_size() * KBitsPerByte + free_idx.value();
+      auto set_res = this->set_table(raw_id, bid);
+      if (set_res.is_err()) {
+        return ChfsResult<inode_id_t>(set_res.unwrap_error());
+      }
+      // 3. Return the id of the allocated inode.
+      return ChfsResult<inode_id_t>(RAW_2_LOGIC(raw_id));
+
+      //UNIMPLEMENTED();
     }
   }
 
@@ -113,7 +132,28 @@ auto InodeManager::set_table(inode_id_t idx, block_id_t bid) -> ChfsNullResult {
   // TODO: Implement this function.
   // Fill `bid` into the inode table entry
   // whose index is `idx`.
-  UNIMPLEMENTED();
+  auto inode_per_block = bm->block_size() / sizeof(block_id_t);
+  auto table_block_idx = idx / inode_per_block;
+  auto offset_in_block = idx % inode_per_block;
+
+  // Read the table block
+  std::vector<u8> buffer(bm->block_size());
+  auto read_res = bm->read_block(1 + table_block_idx, buffer.data());
+  if (read_res.is_err()) {
+    return ChfsNullResult(read_res.unwrap_error());
+  }
+
+  // Set the entry
+  auto table = reinterpret_cast<block_id_t *>(buffer.data());
+  table[offset_in_block] = bid;
+
+  // Write back
+  auto write_res = bm->write_block(1 + table_block_idx, buffer.data());
+  if (write_res.is_err()) {
+    return ChfsNullResult(write_res.unwrap_error());
+  }
+
+  //UNIMPLEMENTED();
 
   return KNullOk;
 }
@@ -127,7 +167,24 @@ auto InodeManager::get(inode_id_t id) -> ChfsResult<block_id_t> {
   // from the inode table. You may have to use
   // the macro `LOGIC_2_RAW` to get the inode
   // table index.
-  UNIMPLEMENTED();
+  inode_id_t raw_id = LOGIC_2_RAW(id);
+
+  // Calculate which table block and offset within that block
+  auto inode_per_block = bm->block_size() / sizeof(block_id_t);
+  auto table_block_idx = raw_id / inode_per_block;
+  auto offset_in_block = raw_id % inode_per_block;
+
+  // Read the table block
+  std::vector<u8> buffer(bm->block_size());
+  auto read_res = bm->read_block(1 + table_block_idx, buffer.data());
+  if (read_res.is_err()) {
+    return ChfsResult<block_id_t>(read_res.unwrap_error());
+  }
+
+  // Get the entry
+  auto table = reinterpret_cast<block_id_t *>(buffer.data());
+  res_block_id = table[offset_in_block];
+  //UNIMPLEMENTED();
 
   return ChfsResult<block_id_t>(res_block_id);
 }
@@ -223,7 +280,37 @@ auto InodeManager::free_inode(inode_id_t id) -> ChfsNullResult {
   //    You may have to use macro `LOGIC_2_RAW`
   //    to get the index of inode table from `id`.
   // 2. Clear the inode bitmap.
-  UNIMPLEMENTED();
+  // 1. Clear the inode table entry.
+  inode_id_t raw_id = LOGIC_2_RAW(id);
+  auto set_res = this->set_table(raw_id, KInvalidBlockID);
+  if (set_res.is_err()) {
+    return ChfsNullResult(set_res.unwrap_error());
+  }
+
+  // 2. Clear the inode bitmap.
+  auto inode_bits_per_block = bm->block_size() * KBitsPerByte;
+  auto bitmap_block_idx = raw_id / inode_bits_per_block;
+  auto bit_idx = raw_id % inode_bits_per_block;
+
+  // Read the bitmap block
+  std::vector<u8> buffer(bm->block_size());
+  auto read_res = bm->read_block(1 + n_table_blocks + bitmap_block_idx, buffer.data());
+  if (read_res.is_err()) {
+    return ChfsNullResult(read_res.unwrap_error());
+  }
+
+  // Clear the bit
+  auto bitmap = Bitmap(buffer.data(), bm->block_size());
+  bitmap.clear(bit_idx);
+
+  // Write back
+  auto write_res = bm->write_block(1 + n_table_blocks + bitmap_block_idx, buffer.data());
+  if (write_res.is_err()) {
+    return ChfsNullResult(write_res.unwrap_error());
+  }  
+
+
+  //UNIMPLEMENTED();
 
   return KNullOk;
 }
