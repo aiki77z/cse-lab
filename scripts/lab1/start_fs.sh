@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 PARENT_DIR="$(dirname "$(realpath "$0")")"
 source $PARENT_DIR/set-env.sh
