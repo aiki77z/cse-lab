@@ -4,7 +4,9 @@
 #include <fstream>
 #include <sstream>
 #include <mutex>
+#include <atomic>
 namespace chfs {
+  
 static std::recursive_mutex g_meta_mutex;
 inline auto MetadataServer::bind_handlers() {
   server_->bind("mknode",
