@@ -105,12 +105,17 @@ auto BlockAllocator::allocate() -> ChfsResult<block_id_t> {
 
       // TODO: Find the first free bit of current bitmap block
       // and store it in `res`.
-      UNIMPLEMENTED();
+
+      auto bitmap = Bitmap(buffer.data(), bm->block_size());
+      res = bitmap.find_first_free_w_bound(this->last_block_num);
+      //UNIMPLEMENTED();
     } else {
 
       // TODO: Find the first free bit of current bitmap block
       // and store it in `res`.
-      UNIMPLEMENTED();
+      auto bitmap = Bitmap(buffer.data(), bm->block_size());
+      res = bitmap.find_first_free();
+      //UNIMPLEMENTED();
     }
 
     // If we find one free bit inside current bitmap block.
@@ -122,7 +127,15 @@ auto BlockAllocator::allocate() -> ChfsResult<block_id_t> {
       // 1. Set the free bit we found to 1 in the bitmap.
       // 2. Flush the changed bitmap block back to the block manager.
       // 3. Calculate the value of `retval`.
-      UNIMPLEMENTED();
+
+      // 1. Set the free bit we found to 1 in the bitmap.
+      auto bitmap = Bitmap(buffer.data(), bm->block_size());
+      bitmap.set(res.value());
+      // 2. Flush the changed bitmap block back to the block manager.
+      bm->write_block(i + this->bitmap_block_id, buffer.data());
+      // 3. Calculate the value of `retval`.
+      retval = i * bm->block_size() * KBitsPerByte + res.value();
+      //UNIMPLEMENTED();
 
       return ChfsResult<block_id_t>(retval);
     }
@@ -141,7 +154,29 @@ auto BlockAllocator::deallocate(block_id_t block_id) -> ChfsNullResult {
   // 2. Flush the changed bitmap block back to the block manager.
   // 3. Return ChfsNullResult(ErrorType::INVALID_ARG) 
   //    if you find `block_id` is invalid (e.g. already freed).
-  UNIMPLEMENTED();
+  // 1. According to `block_id`, zero the bit in the bitmap.
+  // Calculate which bitmap block and which bit in that block
+  const auto total_bits_per_block = this->bm->block_size() * KBitsPerByte;
+  auto bitmap_block_idx = block_id / total_bits_per_block;
+  auto bit_idx = block_id % total_bits_per_block;
+
+  // Read the bitmap block
+  std::vector<u8> buffer(bm->block_size());
+  bm->read_block(bitmap_block_idx + this->bitmap_block_id, buffer.data());
+
+  auto bitmap = Bitmap(buffer.data(), bm->block_size());
+  
+  // Check if the block is already freed
+  if (!bitmap.check(bit_idx)) {
+    return ChfsNullResult(ErrorType::INVALID_ARG);
+  }
+
+  // Clear the bit
+  bitmap.clear(bit_idx);
+
+  // 2. Flush the changed bitmap block back to the block manager.
+  bm->write_block(bitmap_block_idx + this->bitmap_block_id, buffer.data());
+  //UNIMPLEMENTED();
 
   return KNullOk;
 }

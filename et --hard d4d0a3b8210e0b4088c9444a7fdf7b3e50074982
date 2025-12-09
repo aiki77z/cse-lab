@@ -1,0 +1,151 @@
+[33mcommit d4d0a3b8210e0b4088c9444a7fdf7b3e50074982[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mlab2[m[33m)[m
+Author: aiki77z <2434083975@qq.com>
+Date:   Sun Nov 2 23:41:55 2025 +0800
+
+    lab2 完成part1part2版
+
+[33mcommit 130a3d3e5e996e8b7e19fb3e3c1f8ba7d03efc6d[m
+Merge: 438c350 e75a6aa
+Author: aiki77z <2434083975@qq.com>
+Date:   Sat Nov 1 21:12:20 2025 +0800
+
+    resolve merge confilct
+
+[33mcommit e75a6aaed473a300d45fc8325c68ede080d54f4b[m[33m ([m[1;32mlab1[m[33m)[m
+Author: aiki77z <2434083975@qq.com>
+Date:   Sat Nov 1 20:52:18 2025 +0800
+
+    完成 Lab1 block manager 实现
+
+[33mcommit 438c35084d2e7bb54a70687f3ba9af811c99fadc[m[33m ([m[1;31morigin/lab2[m[33m)[m
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Tue Oct 21 14:16:50 2025 +0800
+
+    minor
+
+[33mcommit ead269e0caaa0336c5356f2a0dbae668964cda0d[m
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Mon Oct 20 10:40:22 2025 +0800
+
+    feat: exclude part3 test and add note
+
+[33mcommit 3221dcfdd084bddf85df17a573c954aa73997b9e[m
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Mon Oct 20 09:43:26 2025 +0800
+
+    doc: remove part3 scores
+
+[33mcommit 3defe358b3e0a12e61d139738c7c22b4c00b76a5[m
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Sat Oct 11 19:51:04 2025 +0800
+
+    docs: typo
+
+[33mcommit 54ebdb6c1a3d3b7bb72c61d7c8d60aa99479e26f[m
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Sat Oct 11 15:04:26 2025 +0800
+
+    docs: lab2 grade improve
+
+[33mcommit 16c1adcfa8b83470bd551319e0397617d921b70e[m
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Sat Oct 11 14:52:30 2025 +0800
+
+    docs: improve lab2.md
+
+[33mcommit 5888aad9c3ee3400fe3d5329ea5af9996c231a6e[m
+Merge: ce111b8 bdefc98
+Author: HaochengWang <hcwang369@gmail.com>
+Date:   Sat Oct 11 10:46:07 2025 +0800
+
+    Merge branch 'lab1' into lab2-true
+
+[33mcommit bdefc984a31dfd6f3f3c573d43e130d2e9b7a850[m[33m ([m[1;31morigin/lab1[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Jinbo <hanjinbo2002@gmail.com>
+Date:   Mon Sep 22 15:18:59 2025 +0800
+
+    [feat] update docs for cse-2025
+    
+    Signed-off-by: Jinbo <hanjinbo2002@gmail.com>
+
+[33mcommit ce111b815ea3b547eee6401908d13ca89595bb2f[m
+Author: yf_peng <yf_peng@sjtu.edu.cn>
+Date:   Wed Nov 6 13:42:48 2024 +0800
+
+    doc: minor fix
+
+[33mcommit 0a9dafb8758d4b0170eb31d8b274176b80561fdf[m
+Author: yf_peng <yf_peng@sjtu.edu.cn>
+Date:   Wed Nov 6 13:30:00 2024 +0800
+
+    fix: fix submodule
+
+[33mcommit ed30e2694a102461cb1207ad519f8b978c3b1eb5[m
+Author: yf_peng <yf_peng@sjtu.edu.cn>
+Date:   Wed Nov 6 01:09:50 2024 +0800
+
+    add: upload lab2
+
+[33mcommit 2ec6291cf8522750c5de340076d59ad9739c3bb6[m
+Author: wxd <wxdwfc@sjtu.edu.cn>
+Date:   Mon Sep 30 11:03:27 2024 +0800
+
+    chore: minor update lab1 doc
+
+[33mcommit da9beb47f659bcb2e4231ede388303de4ad9ca27[m
+Author: Jinbo <hanjinbo2002@gmail.com>
+Date:   Fri Sep 27 14:22:17 2024 +0800
+
+    fix: make the layout hints more clear
+
+[33mcommit 3456aee92884f678897a90c1a6caae8c296f3700[m
+Author: Jinbo <hanjinbo2002@gmail.com>
+Date:   Wed Sep 25 22:36:49 2024 +0800
+
+    fix: change docker source
+
+[33mcommit 8f8ba30a89a12e68867fdcde69883325ed2ca09f[m
+Author: Jinbo <hanjinbo2002@gmail.com>
+Date:   Wed Sep 25 22:20:02 2024 +0800
+
+    add: add hints for docker pull failure
+
+[33mcommit f912d3384beef8aa9d6964979f7efc97418380ed[m
+Author: Jinbo <hanjinbo2002@gmail.com>
+Date:   Wed Sep 25 18:38:19 2024 +0800
+
+    add: add more descriptions in lab1 doc
+    
+    - Descriptions about the Block layout
+    - Add some friendly hints
+    - Add some hints for docker environment
+
+[33mcommit 13777fc7259b83fcdd5503618cf519dfc0f37114[m
+Author: Jinbo <hanjinbo2002@gmail.com>
+Date:   Tue Sep 24 19:58:21 2024 +0800
+
+    fix: disable santinizer to fix occasional segfault
+
+[33mcommit cb95042cecaa0df89efd2ad69f24aa21a1c75c02[m
+Author: chengke <chengke3@163.com>
+Date:   Sat Oct 7 08:58:21 2023 +0800
+
+    Fixed BlockIterator constructor.
+
+[33mcommit d11f589608adcf56b88b59e79aa95efa63f44fb4[m
+Author: chengke <chengke3@163.com>
+Date:   Mon Sep 25 14:21:22 2023 +0800
+
+    Initial commit of lab 1.
+
+[33mcommit 47657790c6bbac583528934726d8bef8c1032769[m
+Author: chengke <chengke3@163.com>
+Date:   Mon Sep 25 14:17:09 2023 +0800
+
+    Initial commit
+
+[33mcommit 30cc25f2f35f9e3d2dbf05726799abfea80c9c7b[m
+Author: Ke Cheng <chengke3@163.com>
+Date:   Sun Sep 24 18:09:15 2023 +0800
+
+    Initial commit
