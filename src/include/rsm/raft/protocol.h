@@ -18,70 +18,90 @@ const std::string RAFT_RPC_APPEND_ENTRY = "append entries";
 const std::string RAFT_RPC_INSTALL_SNAPSHOT = "install snapshot";
 
 struct RequestVoteArgs {
-    /* Lab3: Your code here */
-    
-    MSGPACK_DEFINE(
-    
-    )
+    int term{0};
+    int candidate_id{0};
+    int last_log_index{0};
+    int last_log_term{0};
+
+    MSGPACK_DEFINE(term, candidate_id, last_log_index, last_log_term)
 };
 
 struct RequestVoteReply {
-    /* Lab3: Your code here */
+    int term{0};
+    bool vote_granted{false};
 
-    MSGPACK_DEFINE(
-    
-    )
+    MSGPACK_DEFINE(term, vote_granted)
 };
 
 template <typename Command>
 struct AppendEntriesArgs {
-    /* Lab3: Your code here */
+    int term{0};
+    int leader_id{0};
+    int prev_log_index{0};
+    int prev_log_term{0};
+    std::vector<std::vector<u8>> entries; // Part1可为空；Part2再使用
+    int leader_commit{0};
 };
 
 struct RpcAppendEntriesArgs {
-    /* Lab3: Your code here */
+    int term{0};
+    int leader_id{0};
+    int prev_log_index{0};
+    int prev_log_term{0};
+    std::vector<std::vector<u8>> entries;
+    int leader_commit{0};
 
-    MSGPACK_DEFINE(
-    
-    )
+    MSGPACK_DEFINE(term, leader_id, prev_log_index, prev_log_term, entries, leader_commit)
 };
 
 template <typename Command>
 RpcAppendEntriesArgs transform_append_entries_args(const AppendEntriesArgs<Command> &arg)
 {
-    /* Lab3: Your code here */
-    return RpcAppendEntriesArgs();
+    RpcAppendEntriesArgs r;
+    r.term = arg.term;
+    r.leader_id = arg.leader_id;
+    r.prev_log_index = arg.prev_log_index;
+    r.prev_log_term = arg.prev_log_term;
+    r.entries = arg.entries;
+    r.leader_commit = arg.leader_commit;
+    return r;
 }
 
 template <typename Command>
 AppendEntriesArgs<Command> transform_rpc_append_entries_args(const RpcAppendEntriesArgs &rpc_arg)
 {
-    /* Lab3: Your code here */
-    return AppendEntriesArgs<Command>();
+    AppendEntriesArgs<Command> a;
+    a.term = rpc_arg.term;
+    a.leader_id = rpc_arg.leader_id;
+    a.prev_log_index = rpc_arg.prev_log_index;
+    a.prev_log_term = rpc_arg.prev_log_term;
+    a.entries = rpc_arg.entries;
+    a.leader_commit = rpc_arg.leader_commit;
+    return a;
 }
 
 struct AppendEntriesReply {
-    /* Lab3: Your code here */
+    int term{0};
+    bool success{false};
 
-    MSGPACK_DEFINE(
-    
-    )
+    MSGPACK_DEFINE(term, success)
 };
 
 struct InstallSnapshotArgs {
-    /* Lab3: Your code here */
+    int term{0};
+    int leader_id{0};
+    int last_included_index{0};
+    int last_included_term{0};
+    std::vector<u8> snapshot;
 
-    MSGPACK_DEFINE(
-    
-    )
+    MSGPACK_DEFINE(term, leader_id, last_included_index, last_included_term, snapshot)
 };
 
 struct InstallSnapshotReply {
-    /* Lab3: Your code here */
+    int term{0};
+    bool success{false};
 
-    MSGPACK_DEFINE(
-    
-    )
+    MSGPACK_DEFINE(term, success)
 };
 
 } /* namespace chfs */
